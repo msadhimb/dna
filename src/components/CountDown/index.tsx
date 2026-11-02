@@ -2,8 +2,9 @@
 
 import { useCountdown } from "@/hooks/useCountDown"
 import { cn } from "@/lib/utils"
-import moment from "moment"
 import React from "react"
+
+// Format tanggal selalu dalam WIB, tidak tergantung timezone browser tamu
 
 export const Countdown = ({
   isVisibleLabel = true,
@@ -17,12 +18,23 @@ export const Countdown = ({
     isEventDay,
     units,
     isFinished,
-    unduhMantuDate,
     mantuDate,
-    isUnduhDay,
+    unduhMantuDate,
+    eventDate,
     timeLeft,
   } = useCountdown()
 
+  const formatDate = (d: Date | null) =>
+    d
+      ? d.toLocaleDateString("id-ID", {
+          timeZone: "Asia/Jakarta",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+      : ""
+
+  // Semua acara sudah selesai
   if (isFinished && timeLeft === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-1 font-bold text-primary animate-fade-up">
@@ -30,19 +42,20 @@ export const Countdown = ({
           Terimakasih Atas Kehadiran Anda
         </span>
         <span className="mt-1.5 text-md font-bold tracking-[0.3em] uppercase md:text-[10px]">
-          Acara Pernikahan : {moment(mantuDate).format("D MMMM YYYY")}
+          Acara Pernikahan : {formatDate(mantuDate)}
         </span>
         <span className="mt-1.5 text-md font-bold tracking-[0.3em] uppercase md:text-[10px]">
-          Acara Ngunduh Mantu : {moment(unduhMantuDate).format("D MMMM YYYY")}
+          Acara Ngunduh Mantu : {formatDate(unduhMantuDate)}
         </span>
       </div>
     )
   }
 
+  // Hari H dan acara sudah dimulai
   if (isEventDay && timeLeft === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-1 opacity/80 text-primary animate-fade-up">
-        <span className=" text-lg md:text-2xl tracking-[0.3em] uppercase">
+      <div className="flex flex-col items-center justify-center gap-1 opacity-80 text-primary animate-fade-up">
+        <span className="text-lg md:text-2xl tracking-[0.3em] uppercase">
           Acara Telah Dimulai
         </span>
       </div>
@@ -58,15 +71,13 @@ export const Countdown = ({
     >
       <div className="flex flex-col gap-1 items-center">
         {title && isVisibleLabel && (
-          <span className=" text-xs font-bold tracking-[0.3em] uppercase opacity-80 md:text-xs">
+          <span className="text-xs font-bold tracking-[0.3em] uppercase opacity-80 md:text-xs">
             {title}
           </span>
         )}
 
-        <span className=" text-xs font-bold tracking-[0.3em] uppercase opacity-80 md:text-xs">
-          {isUnduhDay
-            ? moment(unduhMantuDate).format("D MMMM YYYY")
-            : moment(mantuDate).format("D MMMM YYYY")}
+        <span className="text-xs font-bold tracking-[0.3em] uppercase opacity-80 md:text-xs">
+          {formatDate(eventDate)}
         </span>
       </div>
 

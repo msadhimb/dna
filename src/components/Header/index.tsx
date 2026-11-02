@@ -29,7 +29,6 @@ const Header = memo(function Header({
         "relative z-10 flex shrink-0 flex-col items-center gap-3 text-center md:gap-4 md:px-10",
         className
       )}
-
       style={{ contain: "layout style" }}
     >
       <p className="font-sans text-[10px] font-semibold tracking-[0.5em] uppercase">
@@ -51,7 +50,7 @@ const Header = memo(function Header({
         {separator}
         <p
           className={cn(
-            "max-w-[90%] font-serif text-sm leading-relaxed md:text-[13px]",
+            "max-w-[90%] font-serif text-sm leading-relaxed md:text-lg",
             classNameSubTitle
           )}
         >

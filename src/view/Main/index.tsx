@@ -97,10 +97,10 @@ const MainView = ({
               <span className="text-xs">✦</span>
               <span className="h-px w-8 bg-current" />
             </div>
-            <p className="font-sans text-xs tracking-[0.2em] uppercase opacity-80 text-center">
+            <p className="font-sans text-md tracking-[0.2em] uppercase opacity-80 text-center">
               QS. Ar-Rum : 21
             </p>
-            <p className="max-w-sm text-center font-serif text-sm leading-relaxed font-light italic opacity-90 md:max-w-lg">
+            <p className="max-w-sm text-center font-serif text-lg leading-relaxed font-bold italic opacity-90 md:max-w-xl">
               &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia
               menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar
               kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan
@@ -123,10 +123,10 @@ const MainView = ({
               <span className="text-xs">✦</span>
               <span className="h-px w-8 bg-current" />
             </div>
-            <p className="font-sans text-xs tracking-[0.2em] uppercase opacity-80">
+            <p className="font-sans text-md tracking-[0.2em] uppercase opacity-80">
               QS. Al-Furqan : 74
             </p>
-            <p className="max-w-sm text-center font-serif text-sm leading-relaxed font-light italic opacity-90 md:max-w-lg">
+            <p className="max-w-sm text-center font-serif text-lg leading-relaxed font-bold italic opacity-90 md:max-w-xl">
               &ldquo;Wahai Tuhan kami, anugerahkanlah kepada kami istri-istri
               kami dan keturunan kami sebagai penyejuk mata (bagi kami), dan
               jadikanlah kami imam bagi orang-orang yang bertakwa.&rdquo;
