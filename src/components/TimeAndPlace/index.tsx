@@ -18,7 +18,7 @@ const INFO = {
   mantu: {
     label: "Hari Pernikahan",
     date: "12 Desember 2026",
-    hours: "09.00 — 15.00 WIB",
+    hours: "11.00 — 13.00 WIB",
     place: "Gedung Taman Pabuaran Club",
     mapSrc:
       "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.621581581179!2d106.61727830000001!3d-6.181376200000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69ff27d891a29f%3A0xd4c48e004b17edfd!2sGedung%20Taman%20Pabuaran%20Club!5e0!3m2!1sid!2sid!4v1790835297712!5m2!1sid!2sid",
