@@ -65,6 +65,18 @@ export const columns = ({
     ),
   },
   {
+    accessorKey: "guest_total",
+    header: "Jumlah Tamu",
+    size: 200,
+    cell: ({ row }: { row: any }) => (
+      <div className="min-w-0">
+        <p className="truncate font-serif text-[15px] font-semibold text-foreground">
+          {row.original.guest_total}
+        </p>
+      </div>
+    ),
+  },
+  {
     accessorKey: "mantu_status",
     header: () => <div className="text-center">Mantu</div>,
     size: 90,
