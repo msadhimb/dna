@@ -262,15 +262,15 @@ const LoveJourneyHorizontal = forwardRef<LoveJourneyHorizontalRef, Props>(
 
                   <div className="ljh-body md:px-7 md:py-6 px-5 py-4 space-y-3 text-justify ">
                     <div className="flex flex-col items-center text-center md:items-start md:justify-center md:text-left">
-                      <h3 className="font-serif text-[22px] leading-tight font-bold text-wedding-text-primary md:text-[26px]">
+                      <h3 className="font-serif text-xl leading-tight font-bold text-wedding-text-primary md:text-[26px]">
                         {it.title}
                       </h3>
-                      <p className="font-serif text-[11px] tracking-wide text-wedding-text-secondary font-bold italic md:text-[12px]">
+                      <p className="font-serif text-sm tracking-wide text-wedding-text-secondary font-bold italic md:text-[12px]">
                         {it.note}
                       </p>
                     </div>
                     <Separator />
-                    <p className="ljh-text font-serif text-[12px] leading-[1.65] text-wedding-text-secondary md:text-[13px] md:leading-[1.7]">
+                    <p className="ljh-text font-serif text-sm leading-[1.65] text-wedding-text-secondary md:text-[13px] md:leading-[1.7]">
                       {it.text}
                     </p>
                   </div>

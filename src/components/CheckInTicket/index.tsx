@@ -150,7 +150,7 @@ const CheckInTicket = ({ guestId }: { guestId: string }) => {
 
         <div className="flex justify-center">
           <Card className="w-full max-w-md items-center gap-4 p-6 text-center md:p-8">
-            <p className="text-[11px] font-bold tracking-[0.24em] uppercase text-wedding-accent">
+            <p className="text-[11px] font-bold tracking-[0.24em] uppercase dark:text-white/75 text-wedding-accent">
               {showQr ? detailTitle : title}
             </p>
 
@@ -176,12 +176,12 @@ const CheckInTicket = ({ guestId }: { guestId: string }) => {
               </div>
             )}
             {showQr ? (
-              <p className="text-sm text-wedding-text-secondary font-serif">
+              <p className="text-sm text-muted dark:text-white/50 font-serif">
                 Satu tiket berlaku untuk satu undangan. Panitia akan memindai
                 tiket ini pada saat check-in.
               </p>
             ) : (
-              <p className="text-sm md:text-md text-muted font-bold font-serif">
+              <p className="text-sm md:text-md text-muted dark:text-white/50 font-bold font-serif">
                 Tiket akan muncul pada hari acara. Simpan halaman ini agar mudah
                 dibuka kembali.
               </p>

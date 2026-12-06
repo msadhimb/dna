@@ -197,9 +197,9 @@ export const TimeAndPlace = () => {
                         subHeader={item.label}
                         title={item.date}
                         subTitle={item.hours}
-                        classNameSubTitle="font-serif text-lg leading-relaxed md:text-[15px]"
+                        classNameSubTitle="font-serif text-xl leading-relaxed md:text-[15px]"
                         className={onPhoto ? "text-white" : ""}
-                        classNameTitle="font-serif text-2xl leading-[1.2] font-semibold text-balance md:text-[28px]"
+                        classNameTitle="font-serif text-3xl leading-[1.2] font-semibold text-balance md:text-[28px]"
                       />
                     </div>
 
@@ -215,9 +215,9 @@ export const TimeAndPlace = () => {
                         subHeader="Lokasi"
                         title={item.place}
                         subTitle={""}
-                        classNameSubTitle="font-serif text-lg leading-relaxed md:text-[15px]"
+                        classNameSubTitle="font-serif text-xl leading-relaxed md:text-[15px]"
                         className={onPhoto ? "text-white" : ""}
-                        classNameTitle="font-serif text-2xl leading-[1.2] font-semibold text-balance md:text-[28px]"
+                        classNameTitle="font-serif text-3xl leading-[1.2] font-semibold text-balance md:text-[28px]"
                       />
 
                       <div

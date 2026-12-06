@@ -5,9 +5,9 @@ import {
 } from "@tanstack/react-query"
 import type { Comment, CommentInput } from "@/types/comment"
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 5
 
-const request = async <T,>(url: string, options?: RequestInit): Promise<T> => {
+const request = async <T>(url: string, options?: RequestInit): Promise<T> => {
   const response = await fetch(url, {
     ...options,
     headers: { "Content-Type": "application/json", ...options?.headers },

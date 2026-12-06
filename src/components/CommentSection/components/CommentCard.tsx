@@ -57,7 +57,7 @@ export function CommentCard({
           {initials(name)}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="truncate font-signature text-xl leading-tight font-bold text-wedding-text-primary">
+          <h3 className="truncate font-signature text-2xl leading-tight font-bold text-wedding-text-primary">
             {name}
           </h3>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -73,7 +73,7 @@ export function CommentCard({
         />
       </div>
 
-      <p className="font-serif text-xs leading-relaxed text-wedding-text-secondary md:text-sm">
+      <p className="font-serif text-sm leading-relaxed text-wedding-text-secondary md:text-sm">
         {message}
       </p>
     </Card>
