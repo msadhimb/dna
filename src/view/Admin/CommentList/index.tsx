@@ -26,6 +26,7 @@ const CommentListView = () => {
         filterColumn="comment"
         filterPlaceholder="Cari nama atau ucapan..."
         actionsColumnWidth={90}
+        defaultSorting={[{ id: "created_at", desc: true }]}
       />
     </div>
   )

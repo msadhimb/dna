@@ -72,6 +72,7 @@ interface DataTableProps<TData> {
   toolbarExtra?: React.ReactNode
   // Lebar kolom Actions (px). Default 160 (10rem) seperti kolom lain.
   actionsColumnWidth?: number
+  defaultSorting?: SortingState
 }
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50]
@@ -85,14 +86,13 @@ export function DataTable<TData>({
   filters,
   toolbarExtra,
   actionsColumnWidth = 160,
+  defaultSorting = [{ id: "full_name", desc: false }],
 }: DataTableProps<TData>) {
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(20)
   const [search, setSearch] = React.useState("")
   const [debouncedSearch, setDebouncedSearch] = React.useState("")
-  const [sorting, setSorting] = React.useState<SortingState>([
-    { id: "full_name", desc: false },
-  ])
+  const [sorting, setSorting] = React.useState<SortingState>(defaultSorting)
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
