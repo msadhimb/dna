@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { Loader2, MessagesSquare } from "lucide-react"
+import { ChevronDown, Loader2, MessagesSquare } from "lucide-react"
 import { CommentCard } from "./CommentCard"
 import { Card } from "@/components/Card"
+import { Button } from "@/components/ui/button"
 
 interface Comment {
   id: string
@@ -69,22 +69,6 @@ export function CommentList({
   isLoadingMore,
   onLoadMore,
 }: CommentListProps) {
-  const loadMoreRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const target = loadMoreRef.current
-    if (!target || !hasMore) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isLoadingMore) onLoadMore()
-      },
-      { rootMargin: "300px" }
-    )
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [hasMore, isLoadingMore, onLoadMore])
-
   if (comments.length === 0 && !isLoadingMore) {
     return (
       <Card
@@ -125,18 +109,29 @@ export function CommentList({
           ))}
         </div>
       )}
-      <div
-        ref={loadMoreRef}
-        className="flex min-h-10 items-center justify-center"
-      >
-        {isLoadingMore &&
-          (comments.length === 0 ? null : (
-            <p className="flex items-center gap-2 font-sans text-xs text-muted-foreground">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Memuat ucapan...
-            </p>
-          ))}
-      </div>
+      {(hasMore || isLoadingMore) && comments.length > 0 && (
+        <div className="flex justify-center pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onLoadMore}
+            disabled={isLoadingMore}
+            className="h-9 rounded-full border-wedding-border px-5 text-[10px] font-bold tracking-[0.14em] uppercase transition-all duration-200 hover:border-wedding-accent hover:bg-wedding-accent/10 hover:text-wedding-accent focus-visible:ring-2 focus-visible:ring-wedding-accent focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]"
+          >
+            {isLoadingMore ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Memuat ucapan...
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-3.5 w-3.5" />
+                Lihat lebih banyak
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </>
   )
 }
