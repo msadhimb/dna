@@ -67,10 +67,10 @@ export const columns = ({
   {
     accessorKey: "guest_total",
     header: "Jumlah Tamu",
-    size: 200,
+    size: 100,
     cell: ({ row }: { row: any }) => (
       <div className="min-w-0">
-        <p className="truncate font-serif text-[15px] font-semibold text-foreground">
+        <p className="truncate font-serif text-[15px] font-semibold text-foreground text-center">
           {row.original.guest_total}
         </p>
       </div>
