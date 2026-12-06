@@ -91,6 +91,7 @@ const GuestFormModal = (props: GuestFormModalProps) => {
     try {
       const result = await saveGuest.mutateAsync(values)
       queryClient.invalidateQueries({ queryKey: ["guests"] })
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] })
       const id =
         result?.ids?.[0] ?? ("guest" in props ? props.guest.id : result?.id)
       if (id) setGeneratedLink(`${origin}/${id}`)
