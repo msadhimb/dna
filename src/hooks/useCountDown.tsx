@@ -14,8 +14,8 @@ type CountdownEvent = {
 
 type TimeLeft = {
   totalSeconds: number
-  isStarted: boolean // waktu acara sudah tercapai
-  isFinished: boolean // hari H sudah lewat (lewat 23:59 WIB)
+  isStarted: boolean
+  isFinished: boolean
   d: number
   h: number
   m: number
