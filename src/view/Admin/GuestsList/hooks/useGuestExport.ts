@@ -5,8 +5,11 @@ import { toast } from "sonner"
 import * as XLSXStyle from "xlsx-js-style"
 import { guestFromList } from "@/helper/guestFormList"
 import useGuestsList from "../store"
+import { buildGuestLink } from "@/helper/buildGuestLink"
 
-// Export Excel ber-style + rekap rumus, diurut Tamu Dari A-Z.
+const DATA_COLS = 8 // A..H (kolom H = Link Undangan)
+const LINK_COL = 7
+
 export const useGuestExport = () => {
   const { getGuestsData } = useGuestsList()
   const [isExporting, setIsExporting] = React.useState(false)
@@ -66,9 +69,12 @@ export const useGuestExport = () => {
           "Tamu Ngunduh Mantu": g.unduh_mantu_status ? "Ya" : "Tidak",
           "Undangan Fisik": g.physical_invitation ? "Ya" : "Tidak",
           "Jumlah Tamu": Number(g.guest_total) || 0,
+          "Link Undangan": g.id ? buildGuestLink(g.id) : "-",
         }))
         const ws = XLSXStyle.utils.json_to_sheet(exportData)
         const rowCount = exportData.length + 1
+
+        // Rekap digeser ke kolom J (I jadi spacer)
         XLSXStyle.utils.sheet_add_aoa(
           ws,
           [
@@ -76,18 +82,33 @@ export const useGuestExport = () => {
             ["Jumlah Undangan", allGuests.length],
             ["Total Semua Tamu", totalTamu],
           ],
-          { origin: "I1" }
+          { origin: "J1" }
         )
-        ws["J2"] = {
+        ws["K2"] = {
           t: "n",
           f: `ROWS(A2:A${rowCount})`,
           v: allGuests.length,
         } as never
-        ws["J3"] = {
+        ws["K3"] = {
           t: "n",
           f: `SUM(G2:G${rowCount})`,
           v: totalTamu,
         } as never
+
+        // Hyperlink klik pada kolom link
+        sorted.forEach((g: any, i: number) => {
+          if (!g.id) return
+          const addr = XLSXStyle.utils.encode_cell({ r: i + 1, c: LINK_COL })
+          const cell = ws[addr] as
+            | { l?: { Target: string; Tooltip?: string } }
+            | undefined
+          if (cell) {
+            cell.l = {
+              Target: buildGuestLink(g.id),
+              Tooltip: "Buka undangan",
+            }
+          }
+        })
 
         const thin = {
           top: { style: "thin" as const, color: { rgb: "9CA3AF" } },
@@ -98,10 +119,13 @@ export const useGuestExport = () => {
         const head = {
           font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
           fill: { fgColor: { rgb: "047857" } },
-          alignment: { horizontal: "center" as const, vertical: "center" as const },
+          alignment: {
+            horizontal: "center" as const,
+            vertical: "center" as const,
+          },
           border: thin,
         }
-        for (let c = 0; c < 7; c++) {
+        for (let c = 0; c < DATA_COLS; c++) {
           const addr = XLSXStyle.utils.encode_cell({ r: 0, c })
           if (ws[addr]) (ws[addr] as { s?: unknown }).s = head
         }
@@ -110,22 +134,27 @@ export const useGuestExport = () => {
             r % 2 === 0
               ? { fgColor: { rgb: "ECFDF5" } }
               : { fgColor: { rgb: "FFFFFF" } }
-          for (let c = 0; c < 7; c++) {
+          for (let c = 0; c < DATA_COLS; c++) {
             const addr = XLSXStyle.utils.encode_cell({ r, c })
             const cell = ws[addr] as { s?: unknown } | undefined
             if (!cell) continue
+            const isLink = c === LINK_COL
             cell.s = {
-              font: { sz: 11, color: { rgb: "111827" } },
+              font: {
+                sz: 11,
+                color: { rgb: isLink ? "0563C1" : "111827" },
+                underline: isLink,
+              },
               fill,
               alignment: {
-                horizontal: c === 1 || c === 2 ? "left" : "center",
+                horizontal: c === 1 || c === 2 || isLink ? "left" : "center",
                 vertical: "center",
               },
               border: thin,
             }
           }
         }
-        ws["!autofilter"] = { ref: `A1:G${rowCount}` }
+        ws["!autofilter"] = { ref: `A1:H${rowCount}` }
         ws["!cols"] = [
           { wch: 5 },
           { wch: 30 },
@@ -134,7 +163,8 @@ export const useGuestExport = () => {
           { wch: 18 },
           { wch: 15 },
           { wch: 13 },
-          { wch: 3 },
+          { wch: 50 }, // Link Undangan
+          { wch: 3 }, // spacer
           { wch: 20 },
           { wch: 18 },
         ]
@@ -142,9 +172,10 @@ export const useGuestExport = () => {
         XLSXStyle.utils.book_append_sheet(wb, ws, "Daftar Tamu")
         const safe = label.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         XLSXStyle.writeFile(wb, `daftar-tamu-${safe}.xlsx`)
-        toast.success(`Berhasil mengekspor ${allGuests.length} tamu (${label}).`, {
-          id: toastId,
-        })
+        toast.success(
+          `Berhasil mengekspor ${allGuests.length} tamu (${label}).`,
+          { id: toastId }
+        )
       } catch (error: unknown) {
         toast.error(
           error instanceof Error ? error.message : `Gagal mengekspor ${label}.`,
