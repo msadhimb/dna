@@ -157,20 +157,20 @@ const GuestDetailModal = ({
                   type="button"
                   onClick={handleCopy}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition-colors",
+                    "flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                     copied
                       ? "bg-emerald-500/10 text-emerald-600"
-                      : "bg-muted/40 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      : "bg-muted/40 text-secondary hover:bg-muted/60 hover:text-foreground"
                   )}
                   title="Salin link"
                 >
                   {copied ? (
                     <>
-                      <Check className="size-3.5" /> Tersalin
+                      <Check size={13} className="mr-1" /> Tersalin
                     </>
                   ) : (
                     <>
-                      <Copy className="size-3.5" /> Salin
+                      <Copy size={13} className="mr-1" /> Salin
                     </>
                   )}
                 </button>
