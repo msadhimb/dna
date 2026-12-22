@@ -1,15 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import {
   CalendarCheck2,
   Check,
-  Clock3,
   Copy,
   Gift,
   Link2,
+  Loader2,
   MapPin,
+  Pencil,
   Send,
   TicketCheck,
   Users,
@@ -17,7 +18,6 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -26,6 +26,11 @@ import { cn } from "@/lib/utils"
 import SectionLabel from "./components/SectionLabel"
 import StatusCard from "./components/StatusCard"
 import CheckInRow from "./components/CheckInRow"
+import { NumericFormat } from "react-number-format"
+import { FormInput } from "@/components/Form/FormInput"
+import { Controller, useForm } from "react-hook-form"
+import clientApi from "@/services/client"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 type GuestDetailModalProps = {
   guest: any | null
@@ -34,15 +39,44 @@ type GuestDetailModalProps = {
   onCopyLink: (id: string) => void
 }
 
-// Detail satu tamu: seluruh data + QR undangan personal.
-export const GuestDetailModal = ({
+const GuestDetailModal = ({
   guest,
   open,
   onOpenChange,
   onCopyLink,
 }: GuestDetailModalProps) => {
+  const queryClient = useQueryClient()
+
   const [copied, setCopied] = useState(false)
-  if (!guest && !open) return null
+  const [editDonation, setEditDonation] = useState(false)
+
+  const form = useForm({
+    defaultValues: {
+      donations: 0,
+    },
+  })
+  const { control, watch, reset, setValue } = form
+
+  const { mutateAsync: updateDonation, isPending: isUpdateDonationPending } =
+    useMutation({
+      mutationFn: async (values: number) => {
+        const payload = {
+          donations: values,
+        }
+        const res = await clientApi({
+          url: `/guests/${guest?.id}/donation`,
+          method: "PATCH",
+          data: payload,
+        })
+        return res
+      },
+      onSuccess: () => {
+        setEditDonation(false)
+        queryClient.invalidateQueries({
+          queryKey: ["guests"],
+        })
+      },
+    })
 
   const origin = typeof window !== "undefined" ? window.location.origin : ""
   const link = guest ? `${origin}/${guest.id}` : ""
@@ -60,8 +94,7 @@ export const GuestDetailModal = ({
     guest?.checked_in_at_unduh ||
     guest?.checked_in_at
   )
-  // Baris check-in mengikuti undangan: tamu mantu-only tidak
-  // menampilkan "Ngunduh In", tamu unduh-only tidak menampilkan "Mantu In".
+
   const showMantu = guest?.mantu_status === true
   const showUnduh = guest?.unduh_mantu_status === true
   const showMantuIn = showMantu || (!showMantu && !showUnduh)
@@ -74,29 +107,26 @@ export const GuestDetailModal = ({
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const onOpenChangeParent = (value: boolean) => {
+    onOpenChange(value)
+    setEditDonation(false)
+    reset()
+  }
+
+  useEffect(() => {
+    setValue("donations", guest?.donations || 0)
+  }, [guest])
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-h-[90vh] max-w-[calc(100%-2rem)]! gap-0 overflow-hidden p-0 sm:max-w-lg!">
+    <Dialog open={open} onOpenChange={onOpenChangeParent}>
+      <DialogContent className="w-full max-h-[90vh] max-w-[calc(100%-2rem)]! gap-0 overflow-hidden p-0 md:max-w-[50vw]!">
         {/* Header identitas */}
         <div className="border-b border-wedding-border bg-wedding-surface/70 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4">
           <DialogHeader className="flex-row items-center gap-2.5 text-left sm:gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-wedding-border-accent bg-background font-serif text-lg font-bold text-foreground shadow-sm sm:size-12 sm:text-xl">
-              {initial}
-            </span>
             <div className="min-w-0 flex-1">
               <DialogTitle className="truncate font-serif text-lg leading-tight sm:text-[22px]">
-                {guest?.full_name ?? "Detail Tamu"}
+                {"Detail Tamu"}
               </DialogTitle>
-              <DialogDescription className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full border border-wedding-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted">
-                  <MapPin className="size-3" />
-                  {fromName}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-wedding-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted">
-                  <Users className="size-3" />
-                  {guest?.guest_total ?? 0} tamu
-                </span>
-              </DialogDescription>
             </div>
           </DialogHeader>
         </div>
@@ -142,6 +172,113 @@ export const GuestDetailModal = ({
                     <>
                       <Copy className="size-3.5" /> Salin
                     </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Detail undangan */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <SectionLabel>Detail Undangan</SectionLabel>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="col-span-2 flex min-w-0 items-center gap-2.5 rounded-2xl border border-border/70 bg-card/50 p-2.5 sm:gap-3 sm:px-3.5 sm:py-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted/20 text-muted-foreground sm:size-9">
+                  {initial}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <dt className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase sm:text-[11px]">
+                    Nama Tamu
+                  </dt>
+                  <dd className="mt-0.5 truncate font-serif text-base font-bold text-foreground sm:text-lg">
+                    {guest?.full_name ?? "-"}
+                  </dd>
+                </div>
+              </div>
+              <div className="col-span-2 flex min-w-0 items-center gap-2.5 rounded-2xl border border-border/70 bg-card/50 p-2.5 sm:gap-3 sm:px-3.5 sm:py-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted/20 text-muted-foreground sm:size-9">
+                  <MapPin className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <dt className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase sm:text-[11px]">
+                    Tamu Dari
+                  </dt>
+                  <dd className="truncate text-[13px] font-semibold text-foreground sm:text-sm">
+                    {fromName}
+                  </dd>
+                </div>
+              </div>
+              <div className="col-span-2 md:col-span-1 flex min-w-0 items-center gap-2 rounded-2xl border border-border/70 bg-card/50 p-2.5 sm:gap-3 sm:px-3.5 sm:py-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted/20 text-muted-foreground sm:size-9">
+                  <Users className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <dt className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase sm:text-[11px]">
+                    Total Tamu
+                  </dt>
+                  <dd className="truncate text-[13px] font-semibold text-foreground tabular-nums sm:text-sm">
+                    {guest?.guest_total ?? 0} orang
+                  </dd>
+                </div>
+              </div>
+              <div className="col-span-2 md:col-span-1 flex min-w-0 items-center gap-2 rounded-2xl border border-border/70 bg-card/50 p-2.5 sm:gap-3 sm:px-3.5 sm:py-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted/20 text-muted-foreground sm:size-9">
+                  <Gift className="size-4" />
+                </span>
+                {editDonation ? (
+                  <div className="min-w-0 flex-1">
+                    <Controller
+                      control={control}
+                      name="donations"
+                      render={({ field }) => (
+                        <NumericFormat
+                          {...field}
+                          value={field.value}
+                          thousandSeparator="."
+                          allowNegative={false}
+                          decimalScale={0}
+                          onValueChange={(values: any) => {
+                            field.onChange(values.floatValue)
+                          }}
+                          onChange={() => {}}
+                          customInput={FormInput}
+                          prefix="Rp "
+                          decimalSeparator=","
+                          disabled={isUpdateDonationPending}
+                        />
+                      )}
+                    />
+                  </div>
+                ) : (
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase sm:text-[11px]">
+                      Donasi
+                    </dt>
+                    <dd className="truncate text-[13px] font-semibold text-foreground tabular-nums sm:text-sm">
+                      Rp{" "}
+                      {Number(watch("donations") || 0).toLocaleString("id-ID")}
+                    </dd>
+                  </div>
+                )}
+
+                <button
+                  className="text-muted"
+                  onClick={() =>
+                    editDonation
+                      ? updateDonation(watch("donations"))
+                      : setEditDonation(!editDonation)
+                  }
+                >
+                  {editDonation ? (
+                    isUpdateDonationPending ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <Check size={15} />
+                    )
+                  ) : (
+                    <Pencil size={15} />
                   )}
                 </button>
               </div>
@@ -236,3 +373,5 @@ export const GuestDetailModal = ({
     </Dialog>
   )
 }
+
+export default GuestDetailModal

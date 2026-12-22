@@ -7,8 +7,10 @@ import { guestFromList } from "@/helper/guestFormList"
 import useGuestsList from "../store"
 import { buildGuestLink } from "@/helper/buildGuestLink"
 
-const DATA_COLS = 8 // A..H (kolom H = Link Undangan)
-const LINK_COL = 7
+const DATA_COLS = 9 // A..I (kolom I = Link Undangan)
+const DONATION_COL = 7
+const LINK_COL = 8
+const RUPIAH_FMT = '"Rp "#,##0'
 
 export const useGuestExport = () => {
   const { getGuestsData } = useGuestsList()
@@ -61,6 +63,10 @@ export const useGuestExport = () => {
           (s: number, g: any) => s + (Number(g.guest_total) || 0),
           0
         )
+        const totalSumbangan = sorted.reduce(
+          (s: number, g: any) => s + (Number(g.donations) || 0),
+          0
+        )
         const exportData = sorted.map((g: any, idx: number) => ({
           No: idx + 1,
           "Nama Tamu": g.full_name ?? "-",
@@ -69,30 +75,38 @@ export const useGuestExport = () => {
           "Tamu Ngunduh Mantu": g.unduh_mantu_status ? "Ya" : "Tidak",
           "Undangan Fisik": g.physical_invitation ? "Ya" : "Tidak",
           "Jumlah Tamu": Number(g.guest_total) || 0,
+          Sumbangan: Number(g.donations) || 0,
           "Link Undangan": g.id ? buildGuestLink(g.id) : "-",
         }))
         const ws = XLSXStyle.utils.json_to_sheet(exportData)
         const rowCount = exportData.length + 1
 
-        // Rekap digeser ke kolom J (I jadi spacer)
+        // Rekap digeser ke kolom K (J jadi spacer)
         XLSXStyle.utils.sheet_add_aoa(
           ws,
           [
             ["REKAP TAMU", ""],
             ["Jumlah Undangan", allGuests.length],
             ["Total Semua Tamu", totalTamu],
+            ["Total Sumbangan", totalSumbangan],
           ],
-          { origin: "J1" }
+          { origin: "K1" }
         )
-        ws["K2"] = {
+        ws["L2"] = {
           t: "n",
           f: `ROWS(A2:A${rowCount})`,
           v: allGuests.length,
         } as never
-        ws["K3"] = {
+        ws["L3"] = {
           t: "n",
           f: `SUM(G2:G${rowCount})`,
           v: totalTamu,
+        } as never
+        ws["L4"] = {
+          t: "n",
+          f: `SUM(H2:H${rowCount})`,
+          v: totalSumbangan,
+          s: { numFmt: RUPIAH_FMT },
         } as never
 
         // Hyperlink klik pada kolom link
@@ -139,6 +153,7 @@ export const useGuestExport = () => {
             const cell = ws[addr] as { s?: unknown } | undefined
             if (!cell) continue
             const isLink = c === LINK_COL
+            const isDonation = c === DONATION_COL
             cell.s = {
               font: {
                 sz: 11,
@@ -147,14 +162,20 @@ export const useGuestExport = () => {
               },
               fill,
               alignment: {
-                horizontal: c === 1 || c === 2 || isLink ? "left" : "center",
+                horizontal:
+                  c === 1 || c === 2 || isLink
+                    ? "left"
+                    : isDonation
+                      ? "right"
+                      : "center",
                 vertical: "center",
               },
+              ...(isDonation ? { numFmt: RUPIAH_FMT } : {}),
               border: thin,
             }
           }
         }
-        ws["!autofilter"] = { ref: `A1:H${rowCount}` }
+        ws["!autofilter"] = { ref: `A1:I${rowCount}` }
         ws["!cols"] = [
           { wch: 5 },
           { wch: 30 },
@@ -163,6 +184,7 @@ export const useGuestExport = () => {
           { wch: 18 },
           { wch: 15 },
           { wch: 13 },
+          { wch: 18 }, // Sumbangan
           { wch: 50 }, // Link Undangan
           { wch: 3 }, // spacer
           { wch: 20 },

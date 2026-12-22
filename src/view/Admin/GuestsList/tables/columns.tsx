@@ -70,7 +70,7 @@ export const columns = ({
     size: 100,
     cell: ({ row }: { row: any }) => (
       <div className="min-w-0">
-        <p className="truncate font-serif text-[15px] font-semibold text-foreground text-center">
+        <p className="truncate font-serif text-xl font-semibold text-foreground text-center">
           {row.original.guest_total}
         </p>
       </div>

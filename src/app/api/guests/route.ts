@@ -3,7 +3,7 @@ import { cookies } from "next/headers"
 import { createClient } from "@/utils/supabase/server"
 
 const FIELDS =
-  "id, full_name, guest_from, mantu_status, unduh_mantu_status, guest_total, physical_invitation, sended, checked_in_at, checked_in_at_mantu, checked_in_at_unduh"
+  "id, full_name, guest_from, mantu_status, unduh_mantu_status, guest_total, physical_invitation, sended, donations, checked_in_at, checked_in_at_mantu, checked_in_at_unduh"
 
 async function adminClient() {
   const client = createClient(await cookies())
@@ -32,7 +32,9 @@ export async function GET(request: NextRequest) {
   const mantuStatusParam = request.nextUrl.searchParams.get("mantu_status")
   const unduhMantuStatusParam =
     request.nextUrl.searchParams.get("unduh_mantu_status")
-  const physicalInvitationParam = request.nextUrl.searchParams.get("physical_invitation")
+  const physicalInvitationParam = request.nextUrl.searchParams.get(
+    "physical_invitation"
+  )
   const sendedParam = request.nextUrl.searchParams.get("sended")
   const checkedInParam = request.nextUrl.searchParams.get("checked_in")
   // checked_in_event=mantu|unduh: batasi hitungan check-in ke satu acara.
@@ -44,7 +46,13 @@ export async function GET(request: NextRequest) {
       : checkedInEvent === "unduh"
         ? "checked_in_at_unduh.not.is.null"
         : "checked_in_at.not.is.null,checked_in_at_mantu.not.is.null,checked_in_at_unduh.not.is.null"
-  const allowedSort = ["full_name", "id", "checked_in_at", "checked_in_at_mantu", "checked_in_at_unduh"]
+  const allowedSort = [
+    "full_name",
+    "id",
+    "checked_in_at",
+    "checked_in_at_mantu",
+    "checked_in_at_unduh",
+  ]
   const requestedSort =
     request.nextUrl.searchParams.get("sortBy") ?? "full_name"
   const sortBy = allowedSort.includes(requestedSort)
@@ -64,8 +72,10 @@ export async function GET(request: NextRequest) {
     query = query.eq("unduh_mantu_status", true)
   if (unduhMantuStatusParam === "false")
     query = query.eq("unduh_mantu_status", false)
-  if (physicalInvitationParam === "true") query = query.eq("physical_invitation", true)
-  if (physicalInvitationParam === "false") query = query.eq("physical_invitation", false)
+  if (physicalInvitationParam === "true")
+    query = query.eq("physical_invitation", true)
+  if (physicalInvitationParam === "false")
+    query = query.eq("physical_invitation", false)
   if (sendedParam === "true") query = query.eq("sended", true)
   if (sendedParam === "false") query = query.eq("sended", false)
   if (checkedInParam === "true") query = query.or(eventFilter)
@@ -137,8 +147,7 @@ export async function POST(request: NextRequest) {
     if (typeof input.physical_invitation === "boolean")
       payload.physical_invitation = input.physical_invitation
 
-    if (typeof input.sended === "boolean")
-      payload.sended = input.sended
+    if (typeof input.sended === "boolean") payload.sended = input.sended
     const { data: existing, error: findError } = await client
       .from("guests")
       .select("id")
