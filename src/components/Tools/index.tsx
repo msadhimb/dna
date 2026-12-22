@@ -7,6 +7,7 @@ import { Volume2, VolumeX, Moon, Sun, Settings, X, Music2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAudio, AudioTrack } from "@/store/useAudio"
 import { useScroll } from "@/hooks/useScroll"
+import clientApi from "@/services/client"
 
 export const Tools = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -69,9 +70,11 @@ export const Tools = () => {
   const audioQuery = useQuery({
     queryKey: ["audio"],
     queryFn: async (): Promise<AudioTrack[]> => {
-      const res = await fetch("/api/audio", { cache: "no-store" })
-      const json = await res.json().catch(() => null)
-      if (!res.ok) throw new Error("Gagal memuat audio")
+      const json = await clientApi({
+        url: "/audio",
+        method: "GET",
+        headers: { "Cache-Control": "no-store" },
+      })
       return json?.data ?? []
     },
     staleTime: Infinity,

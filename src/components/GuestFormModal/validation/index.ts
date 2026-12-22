@@ -12,5 +12,5 @@ export const guestFormSchema = yup.object({
 
   mantu_status: yup.boolean().default(false),
   unduh_mantu_status: yup.boolean().default(false),
-
+  physical_invitation: yup.boolean().default(false),
 })

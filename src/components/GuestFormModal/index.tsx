@@ -24,6 +24,7 @@ import { Button } from "../Button"
 import { defaultGuestValues } from "./form"
 import { guestFormSchema } from "./validation"
 import Card from "../Card"
+import clientApi from "@/services/client"
 
 export type GuestFormModalProps = {
   isModal?: boolean
@@ -62,17 +63,12 @@ const GuestFormModal = (props: GuestFormModalProps) => {
   const saveGuest = useMutation({
     mutationFn: async (values: typeof defaultGuestValues) => {
       const endpoint =
-        isEdit && "guest" in props
-          ? `/api/guests/${props.guest.id}`
-          : "/api/guests"
-      const response = await fetch(endpoint, {
+        isEdit && "guest" in props ? `/guests/${props.guest.id}` : "/guests"
+      const result = await clientApi({
+        url: endpoint,
         method: isEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        data: values,
       })
-      const result = await response.json().catch(() => null)
-      if (!response.ok)
-        throw new Error(result?.error ?? "Gagal menyimpan data tamu")
       return result
     },
   })
@@ -131,6 +127,7 @@ const GuestFormModal = (props: GuestFormModalProps) => {
         guest_total: props.guest.guest_total ?? 1,
         mantu_status: props.guest.mantu_status,
         unduh_mantu_status: props.guest.unduh_mantu_status,
+        physical_invitation: props.guest.physical_invitation,
       })
       setGeneratedLink(`${origin}/${props.guest.id}`)
     } else if (!isEdit && openState) {
@@ -139,14 +136,18 @@ const GuestFormModal = (props: GuestFormModalProps) => {
     }
   }, [openState, isEdit, props, origin])
 
-  const submitButtonContent = isLoading ? (
-    <>
-      <Loader2 className="size-4 animate-spin mr-2" />
-      Membuat...
-    </>
-  ) : (
-    "Generate Link"
-  )
+  const submitButtonContent = () => {
+    if (isLoading) {
+      return (
+        <>
+          <Loader2 className="size-4 animate-spin mr-2" />
+          {isEdit ? "Menyimpan perubahan..." : "Membuat link..."}
+        </>
+      )
+    }
+    return isEdit ? "Simpan Perubahan" : "Generate Link"
+  }
+
   const renderHeader = () =>
     isModal ? (
       <DialogHeader className={`gap-0`}>
@@ -229,43 +230,71 @@ const GuestFormModal = (props: GuestFormModalProps) => {
         )}
       />
 
-      <div className="flex flex-col sm:flex-row gap-4">
-        <Controller
-          control={form.control}
-          name="mantu_status"
-          render={({ field }) => (
-            <div className="flex flex-row items-center justify-between rounded-lg border border-input p-3 flex-1 bg-transparent">
-              <div className="space-y-0.5">
-                <Label className="font-sans text-[10px] md:text-[11px] font-bold tracking-[0.30em] uppercase">
-                  Mantu
-                </Label>
+      <div className="space-y-2">
+        <Label
+          htmlFor={"detail"}
+          className="font-sans text-[10px] font-bold tracking-[0.30em] uppercase text-wedding-text-secondary md:text-[11px]"
+        >
+          Detail Undangan
+        </Label>
+        <div className="grid grid-cols-2 gap-4">
+          <Controller
+            control={form.control}
+            name="mantu_status"
+            render={({ field }) => (
+              <div className="flex flex-row items-center justify-between rounded-lg border border-input p-3 flex-1 bg-transparent">
+                <div className="space-y-0.5">
+                  <Label className="font-sans text-[10px] md:text-[11px] font-bold tracking-[0.30em] uppercase">
+                    Mantu
+                  </Label>
+                </div>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={isLoading}
+                />
               </div>
-              <Switch
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                disabled={isLoading}
-              />
-            </div>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="unduh_mantu_status"
-          render={({ field }) => (
-            <div className="flex flex-row items-center justify-between rounded-lg border border-input p-3 flex-1 bg-transparent">
-              <div className="space-y-0.5">
-                <Label className="font-sans text-[10px] md:text-[11px] font-bold tracking-[0.30em] uppercase">
-                  Ngunduh Mantu
-                </Label>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="unduh_mantu_status"
+            render={({ field }) => (
+              <div className="flex flex-row items-center justify-between rounded-lg border border-input p-3 flex-1 bg-transparent">
+                <div className="space-y-0.5">
+                  <Label className="font-sans text-[10px] md:text-[11px] font-bold tracking-[0.30em] uppercase">
+                    Ngunduh Mantu
+                  </Label>
+                </div>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={isLoading}
+                />
               </div>
-              <Switch
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                disabled={isLoading}
-              />
-            </div>
-          )}
-        />
+            )}
+          />
+          <div className="col-span-2">
+            <Controller
+              control={form.control}
+              name="physical_invitation"
+              render={({ field }) => (
+                <div className="flex flex-row items-center justify-between rounded-lg border border-input p-3 flex-1 bg-transparent">
+                  <div className="space-y-0.5">
+                    <Label className="font-sans text-[10px] md:text-[11px] font-bold tracking-[0.30em] uppercase">
+                      Undangan Fisik
+                    </Label>
+                  </div>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={isLoading}
+                  />
+                </div>
+              )}
+            />
+          </div>
+        </div>
       </div>
 
       {generatedLink && (
@@ -310,7 +339,7 @@ const GuestFormModal = (props: GuestFormModalProps) => {
           Batal
         </Button>
         <Button type="button" onClick={handleSubmit} disabled={isLoading}>
-          {submitButtonContent}
+          {submitButtonContent()}
         </Button>
       </DialogFooter>
     ) : (
@@ -321,7 +350,7 @@ const GuestFormModal = (props: GuestFormModalProps) => {
           className="w-full"
           disabled={isLoading}
         >
-          {submitButtonContent}
+          {submitButtonContent()}
         </Button>
       </div>
     )
@@ -355,7 +384,9 @@ const GuestFormModal = (props: GuestFormModalProps) => {
 
   return (
     <div className="w-full h-full flex items-center justify-center">
-      <Card className="w-full max-w-2xl flex flex-col gap-8 p-5 sm:p-8">{content}</Card>
+      <Card className="w-full max-w-2xl flex flex-col gap-8 p-5 sm:p-8">
+        {content}
+      </Card>
     </div>
   )
 }

@@ -4,4 +4,5 @@ export const defaultGuestValues = {
   guest_total: 1,
   mantu_status: false,
   unduh_mantu_status: false,
+  physical_invitation: false,
 }

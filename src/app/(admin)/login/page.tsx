@@ -4,21 +4,28 @@ import { GalleryVerticalEndIcon } from "lucide-react"
 import Login from "@/view/Admin/Login"
 import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
+import clientApi from "@/services/client"
 
 export default function LoginPage() {
   const { resolvedTheme } = useTheme()
   const [images, setImages] = useState<{ dark?: string; light?: string }>({})
 
   useEffect(() => {
-    fetch("/api/get-image?folder=pre-wed/dark")
-      .then((response) => response.json())
+    clientApi({
+      url: "/get-image",
+      method: "GET",
+      params: { folder: "pre-wed/dark" },
+    })
       .then((result) => {
         const dark = result?.data?.dark?.[0]?.link
         if (dark) setImages((current) => ({ ...current, dark }))
       })
       .catch(() => undefined)
-    fetch("/api/get-image?folder=pre-wed/light")
-      .then((response) => response.json())
+    clientApi({
+      url: "/get-image",
+      method: "GET",
+      params: { folder: "pre-wed/light" },
+    })
       .then((result) => {
         const light = result?.data?.light?.[0]?.link
         if (light) setImages((current) => ({ ...current, light }))
