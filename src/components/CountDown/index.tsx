@@ -38,14 +38,8 @@ export const Countdown = ({
   if (isFinished && timeLeft === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-1 font-bold text-primary animate-fade-up">
-        <span className="mt-1.5 text-md font-bold tracking-[0.3em] uppercase md:text-xl">
+        <span className="mt-1.5 text-xs text-center font-bold tracking-[0.3em] uppercase md:text-xl">
           Terimakasih Atas Kehadiran Anda
-        </span>
-        <span className="mt-1.5 text-md font-bold tracking-[0.3em] uppercase md:text-[10px]">
-          Acara Pernikahan : {formatDate(mantuDate)}
-        </span>
-        <span className="mt-1.5 text-md font-bold tracking-[0.3em] uppercase md:text-[10px]">
-          Acara Ngunduh Mantu : {formatDate(unduhMantuDate)}
         </span>
       </div>
     )
@@ -55,7 +49,7 @@ export const Countdown = ({
   if (isEventDay && timeLeft === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-1 opacity-80 text-primary animate-fade-up">
-        <span className="text-lg md:text-2xl tracking-[0.3em] uppercase">
+        <span className="text-xs md:text-2xl tracking-[0.3em] uppercase text-center">
           Acara Telah Dimulai
         </span>
       </div>
@@ -71,7 +65,7 @@ export const Countdown = ({
     >
       <div className="flex flex-col gap-1 items-center">
         {title && isVisibleLabel && (
-          <span className="text-xs font-bold tracking-[0.3em] uppercase opacity-80 md:text-xs">
+          <span className="text-xs text-center font-bold tracking-[0.3em] uppercase opacity-80 md:text-xs">
             {title}
           </span>
         )}
@@ -88,7 +82,7 @@ export const Countdown = ({
               <span className="font-signature text-3xl leading-none tracking-tight tabular-nums md:text-5xl">
                 {String(u.value).padStart(2, "0")}
               </span>
-              <span className="mt-1.5 text-[9px] font-medium tracking-[0.3em] uppercase md:text-[10px]">
+              <span className="mt-1.5 text-[9px] font-medium tracking-[0.3em] uppercase md:text-xs">
                 {u.label}
               </span>
             </div>

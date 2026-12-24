@@ -76,7 +76,7 @@ const HeroSection = () => {
           </h1>
         </div>
 
-        <div className="animate-fade-up animation-delay-1000 flex flex-col items-center gap-3 opacity-0">
+        <div className="animate-fade-up animation-delay-1000 flex flex-col items-center gap-5 opacity-0">
           <div className="text-white">
             <Countdown />
           </div>
