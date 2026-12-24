@@ -59,6 +59,9 @@ const ModalImport = ({
                   Tamu Dari
                 </th>
                 <th className="px-4 py-2 font-medium text-secondary text-center">
+                  Jumlah Tamu
+                </th>
+                <th className="px-4 py-2 font-medium text-secondary text-center">
                   Mantu
                 </th>
                 <th className="px-4 py-2 font-medium text-secondary text-center">
@@ -79,6 +82,11 @@ const ModalImport = ({
                     {guestFromList.find(
                       (guestFrom) => guestFrom.id === row.guest_from
                     )?.name || row.guest_from}
+                  </td>
+                  <td className="px-4 py-2.5 text-center tabular-nums">
+                    {typeof row.guest_total === "number"
+                      ? row.guest_total
+                      : "-"}
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="flex justify-center">

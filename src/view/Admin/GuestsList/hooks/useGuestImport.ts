@@ -51,10 +51,26 @@ export const useGuestImport = () => {
             const physicalKey = keys.find((k) =>
               /physical|fisik|cetak/i.test(k)
             )
+            const totalKey = keys.find((k) =>
+              /^(guest[\s_-]*total|jumlah[\s_-]*tamu|total[\s_-]*tamu)$/i.test(
+                k.trim()
+              )
+            )
             const full_name = nameKey ? String(row[nameKey] ?? "").trim() : ""
             const payload: Record<string, unknown> = {
               full_name,
               guest_from: fromKey ? String(row[fromKey]).trim() : "",
+            }
+            if (totalKey) {
+              const rawTotal = String(row[totalKey] ?? "").trim()
+              const parsedTotal = Number(rawTotal)
+              if (
+                rawTotal !== "" &&
+                Number.isInteger(parsedTotal) &&
+                parsedTotal >= 0
+              ) {
+                payload.guest_total = parsedTotal
+              }
             }
             if (mantuKey) payload.mantu_status = parseBool(row[mantuKey])
             if (unduhKey) payload.unduh_mantu_status = parseBool(row[unduhKey])
@@ -93,6 +109,7 @@ export const useGuestImport = () => {
         setParsedData([])
         setFile(null)
         queryClient.invalidateQueries({ queryKey: ["guests"] })
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] })
       } else {
         toast.error(res.message || "Gagal mengimpor data tamu.", { id: toastId })
       }
