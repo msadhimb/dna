@@ -8,7 +8,7 @@ import { useCountdown } from "@/hooks/useCountDown"
 // Difilter per event aktif: saat tanggal unduh tiba, statistik reset (0)
 // dan hanya menghitung tamu yang check-in unduh.
 export const useCheckedInList = () => {
-  const { isUnduhDay } = useCountdown()
+  const { isUnduhPeriod } = useCountdown()
 
   const query = useQuery({
     queryKey: ["guests", "checked-in", event],
@@ -20,8 +20,8 @@ export const useCheckedInList = () => {
           page: 1,
           pageSize: 5,
           checked_in: true,
-          checked_in_event: isUnduhDay ? "unduh" : "mantu",
-          sortBy: isUnduhDay ? "checked_in_at_unduh" : "checked_in_at_mantu",
+          checked_in_event: isUnduhPeriod ? "unduh" : "mantu",
+          sortBy: isUnduhPeriod ? "checked_in_at_unduh" : "checked_in_at_mantu",
           sortDir: "desc",
         },
       })

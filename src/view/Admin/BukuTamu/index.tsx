@@ -20,20 +20,16 @@ import { useCountdown } from "@/hooks/useCountDown"
 
 type Mode = "scan" | "manual"
 
-// Buku Tamu: scan QR / cari manual + panel tamu hadir, gaya undangan.
-// Event check-in otomatis mengikuti tanggal (tanpa filter manual):
-// sebelum 12 Des 2026 = mantu, sesudahnya = unduh. Statistik reset
-// saat tanggal unduh tiba dan hanya menghitung check-in unduh.
 const BukuTamu = () => {
   const [mode, setMode] = React.useState<Mode>("scan")
   const [scannedGuest, setScannedGuest] = React.useState<any | null>(null)
   const [isFetchingGuest, setIsFetchingGuest] = React.useState(false)
 
-  const { isUnduhDay } = useCountdown()
+  const { isUnduhPeriod } = useCountdown()
 
   const queryClient = useQueryClient()
   const checkedIn = useCheckedInList()
-  const eventLabel = isUnduhDay ? "Ngunduh • 26 Des" : "Mantu • 12 Des"
+  const eventLabel = isUnduhPeriod ? "Ngunduh • 26 Des" : "Mantu • 12 Des"
 
   const scanner = useQrScanner({
     enabled: mode === "scan",
@@ -65,14 +61,9 @@ const BukuTamu = () => {
 
   const handleScanAgain = () => {
     setScannedGuest(null)
-    // Kamera dihidupkan ulang oleh ScannerPanel saat di-mount ulang
-    // (onViewportReady) — unlock/resume saja tidak cukup karena
-    // #qr-viewport ikut di-unmount saat kartu hasil scan tampil.
   }
 
   const { mutate: checkInScanned, isPending: isCheckingIn } = useMutation({
-    // Satu tamu scan sekali per acara. Jika guest_total masih 0 (belum
-    // diketahui), isi dulu dari input panitia baru catat check-in.
     mutationFn: async (partySize?: number) => {
       const g = scannedGuest
       if (!g) throw new Error("Tamu belum dipilih")
@@ -86,7 +77,7 @@ const BukuTamu = () => {
         })
       }
       // Prioritaskan event dari QR; fallback ke event sesi panitia
-      const eventToSend = g._qrEvent ?? (isUnduhDay ? "unduh" : "mantu")
+      const eventToSend = g._qrEvent ?? (isUnduhPeriod ? "unduh" : "mantu")
       return clientApi({
         url: `/guests/${g.id}/buku-tamu`,
         method: "PATCH",
@@ -153,13 +144,13 @@ const BukuTamu = () => {
           icon={<UsersRound className="size-5" />}
           label="Undangan Hadir"
           value={(checkedIn.totalGuests ?? 0).toLocaleString("id-ID")}
-          hint={`Check-in ${isUnduhDay ? "ngunduh mantu" : "mantu"}`}
+          hint={`Check-in ${isUnduhPeriod ? "ngunduh mantu" : "mantu"}`}
         />
         <AdminStatCard
           icon={<UserCheck className="size-5" />}
           label="Jiwa Hadir"
           value={(checkedIn.totalPeople ?? 0).toLocaleString("id-ID")}
-          hint={`Orang masuk ${isUnduhDay ? "ngunduh mantu" : "mantu"}`}
+          hint={`Orang masuk ${isUnduhPeriod ? "ngunduh mantu" : "mantu"}`}
           accent="#16a34a"
         />
       </div>
@@ -184,7 +175,7 @@ const BukuTamu = () => {
                 guest={scannedGuest}
                 guestFrom={scannedFrom}
                 isConfirming={isCheckingIn}
-                activeEvent={isUnduhDay ? "unduh" : "mantu"}
+                activeEvent={isUnduhPeriod ? "unduh" : "mantu"}
                 onScanAgain={handleScanAgain}
                 onConfirm={(partySize) => checkInScanned(partySize)}
               />
@@ -198,7 +189,7 @@ const BukuTamu = () => {
           />
         </div>
       ) : (
-        <ManualCheckInForm activeEvent={isUnduhDay ? "unduh" : "mantu"} />
+        <ManualCheckInForm activeEvent={isUnduhPeriod ? "unduh" : "mantu"} />
       )}
     </div>
   )

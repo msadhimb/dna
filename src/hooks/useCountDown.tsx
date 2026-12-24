@@ -116,6 +116,7 @@ export const useCountdown = () => {
     unduhMantuTimeLeft: buildTimeLeft(unduh, now).totalSeconds,
     isMantuDay: mantu ? isSameDay(now, mantu) : false,
     isUnduhDay: unduh ? isSameDay(now, unduh) : false,
+    isUnduhPeriod: unduh ? dayKey(now) >= dayKey(unduh) : false,
   }
 
   if (!currentEvent) {

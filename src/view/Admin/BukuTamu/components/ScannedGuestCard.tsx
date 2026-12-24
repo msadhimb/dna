@@ -8,7 +8,7 @@ import { Button } from "@/components/Button"
 import Card from "@/components/Card"
 import { FormInput } from "@/components/Form/FormInput"
 import { Badge } from "@/components/ui/badge"
-import { Check, Minus, Plus, RotateCcw, Users } from "lucide-react"
+import { Check, Minus, Plus, RotateCcw } from "lucide-react"
 import { NumericFormat } from "react-number-format"
 
 type ScannedGuestCardProps = {
@@ -31,10 +31,6 @@ const partySchema = yup.object({
 
 type PartyValues = yup.InferType<typeof partySchema>
 
-// Kartu konfirmasi tamu hasil scan. Satu tamu scan sekali per acara.
-// Jika guest_total > 0: angka ikut database (tampil saja, tanpa stepper).
-// Jika guest_total = 0 (belum diketahui): form isi jumlah dengan
-// validasi RHF + yup (wajib diisi, minimal 1).
 export const ScannedGuestCard = ({
   guest,
   guestFrom,
@@ -202,7 +198,7 @@ export const ScannedGuestCard = ({
           disabled={isConfirming}
           onClick={submitConfirm}
         >
-          {isConfirming ? "Menyimpan..." : `Konfirmasi ${eventLabel}`}
+          {isConfirming ? "Menyimpan..." : `Konfirmasi`}
         </Button>
       </div>
     </Card>

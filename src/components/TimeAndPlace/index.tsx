@@ -7,6 +7,7 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useGSAP } from "@gsap/react"
 import { useGuest } from "@/store/useGuest"
+import { useCountdown } from "@/hooks/useCountDown"
 import { useImageUrl } from "@/store/useImageUrl"
 import { cn } from "@/lib/utils"
 import { Tabs, TabsContent } from "@/components/Tabs"
@@ -47,9 +48,12 @@ export const TimeAndPlace = () => {
     : (imageUrl?.light?.[4]?.link ?? imageUrl?.light?.[1]?.link)
   const onPhoto = Boolean(bgPhoto)
 
+  const { isUnduhPeriod } = useCountdown()
   const showBoth = Boolean(guest?.mantu_status && guest?.unduh_mantu_status)
   const singleKey = guest?.mantu_status ? "mantu" : "unduh"
-  const [activeTab, setActiveTab] = useState<"mantu" | "unduh">("mantu")
+  const [activeTab, setActiveTab] = useState<"mantu" | "unduh">(() =>
+    isUnduhPeriod ? "unduh" : "mantu"
+  )
 
   const activeKey = showBoth ? activeTab : singleKey
   const info = INFO[activeKey]

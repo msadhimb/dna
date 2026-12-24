@@ -15,12 +15,9 @@ type ScannerPanelProps = {
   isFetchingGuest: boolean
   onToggleTorch: () => void
   onSwitchCamera: () => void
-  // Dipanggil sekali saat panel (+ #qr-viewport) selesai mount —
-  // untuk menghidupkan ulang kamera setelah kartu hasil scan ditutup.
   onViewportReady?: () => void
 }
 
-// Viewfinder kamera + status bar. Video dirender html5-qrcode ke #qr-viewport.
 export const ScannerPanel = ({
   scanning,
   cameraLabel,
@@ -56,12 +53,28 @@ export const ScannerPanel = ({
         </div>
         <div className="flex shrink-0 gap-2">
           {torchSupported && (
-            <Button variant="outline" size="sm" title="Flash" onClick={onToggleTorch} className="rounded-full">
-              {torchOn ? <Flashlight className="size-4" /> : <FlashlightOff className="size-4" />}
+            <Button
+              variant="outline"
+              size="sm"
+              title="Flash"
+              onClick={onToggleTorch}
+              className="rounded-full"
+            >
+              {torchOn ? (
+                <Flashlight className="size-4" />
+              ) : (
+                <FlashlightOff className="size-4" />
+              )}
             </Button>
           )}
           {showSwitchCamera && (
-            <Button variant="outline" size="sm" title="Ganti kamera" onClick={onSwitchCamera} className="rounded-full">
+            <Button
+              variant="outline"
+              size="sm"
+              title="Ganti kamera"
+              onClick={onSwitchCamera}
+              className="rounded-full"
+            >
               <SwitchCamera className="size-4" />
             </Button>
           )}
@@ -78,14 +91,18 @@ export const ScannerPanel = ({
             {scanning && !isFetchingGuest && (
               <div
                 className="absolute right-10 left-10 h-0.5 rounded-full bg-book-ornament shadow-[0_0_12px_var(--book-ornament)]"
-                style={{ animation: "bukutamu-scanline 2.4s ease-in-out infinite" }}
+                style={{
+                  animation: "bukutamu-scanline 2.4s ease-in-out infinite",
+                }}
               />
             )}
           </div>
         </div>
       </div>
       <p className="px-4 pt-0 pb-5 text-center font-serif text-[15px] text-muted italic">
-        {isFetchingGuest ? "Memeriksa data tamu..." : "Posisikan QR undangan di dalam bingkai emas."}
+        {isFetchingGuest
+          ? "Memeriksa data tamu..."
+          : "Posisikan QR undangan di dalam bingkai emas."}
       </p>
     </Card>
   )

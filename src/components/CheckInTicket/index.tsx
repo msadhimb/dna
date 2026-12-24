@@ -18,6 +18,7 @@ const CheckInTicket = ({ guestId }: { guestId: string }) => {
     detailTitle,
     isEventDay,
     isUnduhDay,
+    isUnduhPeriod,
     isMantuDay,
     mantuTimeLeft,
     unduhMantuTimeLeft,
@@ -159,8 +160,8 @@ const CheckInTicket = ({ guestId }: { guestId: string }) => {
                 <QRCodeSVG
                   value={
                     typeof window !== "undefined"
-                      ? `${window.location.origin}/${guestId}?event=${isUnduhDay ? "unduh" : "mantu"}`
-                      : `${guestId}?event=${isUnduhDay ? "unduh" : "mantu"}`
+                      ? `${window.location.origin}/${guestId}?event=${isUnduhPeriod ? "unduh" : "mantu"}`
+                      : `${guestId}?event=${isUnduhPeriod ? "unduh" : "mantu"}`
                   }
                   size={200}
                 />
