@@ -4,8 +4,6 @@ import React from "react"
 import { Controller, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 import { PencilLine } from "lucide-react"
 import { Button } from "@/components/Button"
 import Card from "@/components/Card"
@@ -18,45 +16,30 @@ const manualSchema = yup.object({
 
 type ManualValues = yup.InferType<typeof manualSchema>
 
-// Fallback saat kamera/QR bermasalah: cari nama manual.
-// Satu tamu scan sekali per acara: jumlah rombongan = guest_total,
-// tanpa input manual.
 export const ManualCheckInForm = ({
   activeEvent = "mantu",
+  isLoading = false,
+  onSelectGuest,
 }: {
   activeEvent?: "mantu" | "unduh"
+  isLoading?: boolean
+  onSelectGuest: (guestId: string, event: "mantu" | "unduh") => void
 }) => {
-  const queryClient = useQueryClient()
   const {
     control,
     handleSubmit,
     formState: { errors },
-    reset,
   } = useForm<ManualValues>({
     resolver: yupResolver(manualSchema),
     defaultValues: { guest: "" },
   })
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: async (data: ManualValues) =>
-      clientApi({
-        url: `/guests/${data.guest}/buku-tamu`,
-        method: "PATCH",
-        data: { event: activeEvent },
-      }),
-    onSuccess: () => {
-      toast?.success?.("Silakan masuk")
-      queryClient.invalidateQueries({ queryKey: ["guests", "checked-in"] })
-      queryClient.invalidateQueries({ queryKey: ["guests"] })
-      reset()
-    },
-    onError: (err: any) => {
-      toast?.error?.(err?.response?.data?.error || "Gagal menyimpan data")
-    },
-  })
-
   const fetchGuests = React.useCallback(async ({ page, search }: any) => {
-    return clientApi({ url: "/guests", method: "GET", params: { page, search } })
+    return clientApi({
+      url: "/guests",
+      method: "GET",
+      params: { page, search },
+    })
   }, [])
 
   return (
@@ -95,10 +78,12 @@ export const ManualCheckInForm = ({
           <Button
             className="w-full rounded-xl"
             size="lg"
-            onClick={handleSubmit((data) => mutate(data))}
-            disabled={isPending}
+            onClick={handleSubmit((data) =>
+              onSelectGuest(data.guest, activeEvent)
+            )}
+            disabled={isLoading}
           >
-            {isPending ? "Menyimpan..." : "Catat Kedatangan"}
+            {isLoading ? "Memuat..." : "Tampilkan Tamu"}
           </Button>
         </div>
       </Card>

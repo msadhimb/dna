@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Camera, PencilLine, UsersRound, UserCheck } from "lucide-react"
@@ -21,29 +21,23 @@ import { useCountdown } from "@/hooks/useCountDown"
 type Mode = "scan" | "manual"
 
 const BukuTamu = () => {
-  const [mode, setMode] = React.useState<Mode>("scan")
-  const [scannedGuest, setScannedGuest] = React.useState<any | null>(null)
-  const [isFetchingGuest, setIsFetchingGuest] = React.useState(false)
+  const [mode, setMode] = useState<Mode>("scan")
+  const [scannedGuest, setScannedGuest] = useState<any | null>(null)
+  const [isFetchingGuest, setIsFetchingGuest] = useState(false)
 
   const { isUnduhPeriod } = useCountdown()
 
   const queryClient = useQueryClient()
   const checkedIn = useCheckedInList()
   const eventLabel = isUnduhPeriod ? "Ngunduh • 26 Des" : "Mantu • 12 Des"
+  const activeEvent = isUnduhPeriod ? "unduh" : "mantu"
 
   const scanner = useQrScanner({
     enabled: mode === "scan",
     onScan: (text) => void handleScan(text),
   })
 
-  async function handleScan(decodedText: string) {
-    const { guestId, event: qrEvent } = parseGuestId(decodedText)
-    console.log(guestId, qrEvent)
-    if (!guestId) {
-      toast?.error?.("QR tidak valid")
-      scanner.unlock()
-      return
-    }
+  async function loadGuest(guestId: string | number, qrEvent?: unknown) {
     setIsFetchingGuest(true)
     try {
       const res = await clientApi({ url: `/guests/${guestId}`, method: "GET" })
@@ -59,25 +53,37 @@ const BukuTamu = () => {
     }
   }
 
+  async function handleScan(decodedText: string) {
+    const { guestId, event: qrEvent } = parseGuestId(decodedText)
+    if (!guestId) {
+      toast?.error?.("QR tidak valid")
+      scanner.unlock()
+      return
+    }
+    await loadGuest(guestId, qrEvent)
+  }
+
   const handleScanAgain = () => {
     setScannedGuest(null)
+  }
+
+  const handleModeChange = (next: Mode) => {
+    setScannedGuest(null)
+    setMode(next)
   }
 
   const { mutate: checkInScanned, isPending: isCheckingIn } = useMutation({
     mutationFn: async (partySize?: number) => {
       const g = scannedGuest
       if (!g) throw new Error("Tamu belum dipilih")
-      if ((Number(g?.guest_total) || 0) <= 0) {
-        const n = Math.trunc(Number(partySize) || 0)
-        if (!n || n < 1) throw new Error("Isi jumlah rombongan dulu")
-        await clientApi({
-          url: `/guests/${g.id}`,
-          method: "PATCH",
-          data: { guest_total: n },
-        })
-      }
-      // Prioritaskan event dari QR; fallback ke event sesi panitia
-      const eventToSend = g._qrEvent ?? (isUnduhPeriod ? "unduh" : "mantu")
+
+      await clientApi({
+        url: `/guests/${g.id}`,
+        method: "PATCH",
+        data: { guest_total: Number(partySize) },
+      })
+
+      const eventToSend = g._qrEvent ?? activeEvent
       return clientApi({
         url: `/guests/${g.id}/buku-tamu`,
         method: "PATCH",
@@ -101,7 +107,9 @@ const BukuTamu = () => {
       handleScanAgain()
     },
     onError: (err: any) => {
-      toast?.error?.(err?.response?.data?.error || "Gagal menyimpan data")
+      toast?.error?.(
+        err?.response?.data?.error || err?.message || "Gagal menyimpan data"
+      )
     },
   })
 
@@ -115,13 +123,13 @@ const BukuTamu = () => {
         title="Buku Tamu"
         description={`Arahkan kamera ke QR undangan untuk mencatat kedatangan, atau cari nama secara manual. Mode check-in otomatis: ${eventLabel}.`}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <span className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-book-ornament/40 bg-book-ornament/10 px-3 text-sm font-semibold text-book-ornament dark:text-book-cover-title">
               {eventLabel}
             </span>
             <AdminSegmentedControl<Mode>
               value={mode}
-              onChange={setMode}
+              onChange={handleModeChange}
               options={[
                 {
                   value: "scan",
@@ -155,42 +163,44 @@ const BukuTamu = () => {
         />
       </div>
 
-      {mode === "scan" ? (
-        <div className="grid w-full items-start gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="flex min-w-0 flex-col gap-4">
-            {!scannedGuest ? (
-              <ScannerPanel
-                scanning={scanner.scanning}
-                cameraLabel={scanner.cameraLabel}
-                torchSupported={scanner.torchSupported}
-                torchOn={scanner.torchOn}
-                showSwitchCamera={scanner.cameras.length > 1}
-                isFetchingGuest={isFetchingGuest}
-                onToggleTorch={() => void scanner.toggleTorch()}
-                onSwitchCamera={scanner.switchCamera}
-                onViewportReady={() => scanner.restartCurrent()}
-              />
-            ) : (
-              <ScannedGuestCard
-                guest={scannedGuest}
-                guestFrom={scannedFrom}
-                isConfirming={isCheckingIn}
-                activeEvent={isUnduhPeriod ? "unduh" : "mantu"}
-                onScanAgain={handleScanAgain}
-                onConfirm={(partySize) => checkInScanned(partySize)}
-              />
-            )}
-          </div>
-          <CheckedInPanel
-            guests={checkedIn.guests}
-            total={checkedIn.totalGuests}
-            isPending={checkedIn.isPending}
-            isError={checkedIn.isError}
-          />
+      <div className="grid w-full items-start gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {scannedGuest ? (
+            <ScannedGuestCard
+              guest={scannedGuest}
+              guestFrom={scannedFrom}
+              isConfirming={isCheckingIn}
+              activeEvent={activeEvent}
+              onScanAgain={handleScanAgain}
+              onConfirm={(partySize) => checkInScanned(partySize)}
+            />
+          ) : mode === "scan" ? (
+            <ScannerPanel
+              scanning={scanner.scanning}
+              cameraLabel={scanner.cameraLabel}
+              torchSupported={scanner.torchSupported}
+              torchOn={scanner.torchOn}
+              showSwitchCamera={scanner.cameras.length > 1}
+              isFetchingGuest={isFetchingGuest}
+              onToggleTorch={() => void scanner.toggleTorch()}
+              onSwitchCamera={scanner.switchCamera}
+              onViewportReady={() => scanner.restartCurrent()}
+            />
+          ) : (
+            <ManualCheckInForm
+              activeEvent={activeEvent}
+              isLoading={isFetchingGuest}
+              onSelectGuest={(id, event) => void loadGuest(id, event)}
+            />
+          )}
         </div>
-      ) : (
-        <ManualCheckInForm activeEvent={isUnduhPeriod ? "unduh" : "mantu"} />
-      )}
+        <CheckedInPanel
+          guests={checkedIn.guests}
+          total={checkedIn.totalGuests}
+          isPending={checkedIn.isPending}
+          isError={checkedIn.isError}
+        />
+      </div>
     </div>
   )
 }
